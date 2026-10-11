@@ -60,7 +60,7 @@
     "date": "2026-10-19",
     "audience": "designers",
     "line": "your hero section opens with \"Unlock the power of\" and nobody, including you, knows what gets unlocked.",
-    "gotcha": "Generic copy is the default output. Give the model your real audience, proof points and voice, then edit like you mean it."
+    "gotcha": "These models learned from a huge amount of marketing copy, and these phrases are everywhere in it. Give the model nothing specific and it falls back on the most typical-sounding answer. Give the model your real audience, proof points and voice, then edit like you mean it."
   },
   {
     "id": "promised-the-prototype",
@@ -81,14 +81,14 @@
     "date": "2026-10-26",
     "audience": "designers",
     "line": "the \"Get Started\" button leads to a page whose only content is another \"Get Started\" button.",
-    "gotcha": "Generated screens look finished one at a time. Walk the whole flow end to end before you call it done."
+    "gotcha": "AI modularizes the output so that generated screens look finished one at a time. Walk the whole flow end to end before you call it done."
   },
   {
     "id": "root-cause-confidence",
     "date": "2026-10-28",
     "audience": "leaders",
     "line": "the root cause in your postmortem reads \"the model sounded very sure.\"",
-    "gotcha": "Fluency is not accuracy. Put human review wherever the blast radius is large."
+    "gotcha": "Fluency is not accuracy. Put human review (HITL - Human in the Loop) wherever the blast radius is large."
   },
   {
     "id": "worked-in-the-chat",
