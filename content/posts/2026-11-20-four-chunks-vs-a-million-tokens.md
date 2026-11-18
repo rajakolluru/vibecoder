@@ -51,7 +51,7 @@ Slowing down AI adoption isn't the answer. The gains are too real. Instead, the 
 
 ## How we do it in Chenile
 
-At Ajapro Software, we built the open-source [Chenile framework](https://chenile.org) around one conviction: *separate what a service does from how it is governed.* Business logic lives in plain Java. Authentication, multi-tenancy, retries, i18n and logging live outside it, in a governed interception pipeline.
+At [Ajapro Software](https://ajapros.com/?utm_source=vibecoder&utm_medium=blog&utm_campaign=four-chunks), we built the open-source [Chenile framework](https://chenile.org) around one conviction: *separate what a service does from how it is governed.* Business logic lives in plain Java. Authentication, multi-tenancy, retries, i18n and logging live outside it, in a governed interception pipeline.
 
 When we brought Claude and Codex into our daily work, we knew an unguided agent would ignore that discipline and start inventing its own wrappers. So we codified our house rules and our code generator, JGen, into an open-source skill repository: [ajapros/chenile-claude-plugins](https://github.com/ajapros/chenile-claude-plugins).
 
@@ -95,6 +95,8 @@ When generating code is practically free, **human comprehension is the scarce re
 The teams that win with AI won't be the ones that generate the most lines per afternoon. They'll be the ones disciplined enough to constrain the machine, so every abstraction they ship is flat, intentional and readable by a human six months from now.
 
 That opening line is also this week's gotcha, [strategy-factory-provider](/g/strategy-factory-provider/). Which of these rules would have saved you last sprint? Tell me in the comments.
+
+*Chenile is built and supported by [Ajapro Software](https://ajapros.com/?utm_source=vibecoder&utm_medium=blog&utm_campaign=four-chunks). If your team wants help putting guardrails like these around its AI tooling, we'd love to talk.*
 
 ## References & further reading
 
