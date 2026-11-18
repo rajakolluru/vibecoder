@@ -60,7 +60,8 @@
     "date": "2026-10-19",
     "audience": "programmers",
     "line": "every feature the AI built shipped with a flag to turn it off, and now you cannot read the code without first asking which mode you are in.",
-    "gotcha": "Each \"shall we make it configurable?\" adds a branch, a test path, and a decision every future reader has to make. When the AI writes the code an option feels free; it is not. Pick a default, delete the rest, and let the behavior be a property of the system, not a config you hope was set right."
+    "gotcha": "Each \"shall we make it configurable?\" adds a branch, a test path, and a decision every future reader has to make. When the AI writes the code an option feels free; it is not. Pick a default, delete the rest, and let the behavior be a property of the system, not a config you hope was set right.",
+    "post": "options-i-never-needed"
   },
   {
     "id": "unlock-the-power-of",
@@ -154,50 +155,58 @@
     "gotcha": "Generated error handling tends to swallow failures politely. Make sure errors still surface with enough detail to debug."
   },
   {
-    "id": "clean-and-modern",
+    "id": "strategy-factory-provider",
     "date": "2026-11-20",
+    "audience": "programmers",
+    "line": "your AI turned a 25-line discount rule into a DiscountStrategyFactoryProvider, and you approved it because the tests were green.",
+    "gotcha": "An LLM pays nothing to add a layer; every human who reads the code afterward pays for it. Ask for the plain function first, and make the AI justify each new interface, factory or helper before it lands.",
+    "post": "four-chunks-vs-a-million-tokens"
+  },
+  {
+    "id": "clean-and-modern",
+    "date": "2026-11-23",
     "audience": "designers",
     "line": "you asked for \"clean and modern\" and got the same rounded-card grid as the rest of the internet.",
     "gotcha": "Vague adjectives produce averages. Describe references, constraints and what makes this product different."
   },
   {
     "id": "delve-into-the-tapestry",
-    "date": "2026-11-23",
+    "date": "2026-11-25",
     "audience": "leaders",
     "line": "your strategy memo delves three times and calls the market a rich tapestry.",
     "gotcha": "Readers spot unedited AI prose instantly and it costs you credibility. Draft with it, then make it sound like you."
   },
   {
     "id": "reset-is-a-feature",
-    "date": "2026-11-25",
+    "date": "2026-11-27",
     "audience": "programmers",
     "line": "your most productive move of the day was resetting to the commit from forty minutes ago.",
     "gotcha": "Commit small and often. Cheap checkpoints are what make AI-assisted experiments safe to throw away."
   },
   {
     "id": "inverted-dark-mode",
-    "date": "2026-11-27",
+    "date": "2026-11-30",
     "audience": "designers",
     "line": "your dark mode is the light mode with the colors inverted, logo included.",
     "gotcha": "Dark themes need their own decisions on contrast, elevation and imagery. Inversion is not a design."
   },
   {
     "id": "adoption-by-seat-count",
-    "date": "2026-11-30",
+    "date": "2026-12-02",
     "audience": "leaders",
     "line": "you measure AI adoption by seat licenses and can't work out why nothing ships faster.",
     "gotcha": "Licenses measure access, not change. Track which workflows actually got faster, and why."
   },
   {
     "id": "fix-bug-commit",
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "audience": "programmers",
     "line": "your commit message says \"fix bug\" and you couldn't explain the bug or the fix.",
     "gotcha": "If you can't explain a change, you can't own it in production. Ask for the why before you commit the what."
   },
   {
     "id": "lgtm-by-scrolling",
-    "date": "2026-12-04",
+    "date": "2026-12-07",
     "audience": "programmers",
     "line": "you approved a 2,000-line diff by scrolling to the bottom and typing LGTM.",
     "gotcha": "Huge generated diffs get rubber-stamped. Ask for smaller, staged changes you can genuinely review."

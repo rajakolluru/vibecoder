@@ -108,12 +108,14 @@ def card(g, site, root, *, size="small", heading="h2", link=True):
   <p class="lead">You might be a vibe coder <span class="kw">if</span>&hellip;</p>
   <{heading} class="line">&hellip;{line}</{heading}>
   <p class="takeaway"><span class="label">The gotcha</span>{esc(g['gotcha'])}</p>
+{f'<p class="takeaway-more"><a href="{root}blog/{esc(g["post"])}/">Read the blog post behind this one &rarr;</a></p>' if g.get("post") else ""}
   <div class="actions"><button class="btn copy" type="button" data-url="{esc(url)}">Copy link</button>{share_links(g, url)}{comment}</div>
 </article>"""
 
 
-def page(site, *, title, description, path, root, body, year, og_type="website"):
+def page(site, *, title, description, path, root, body, year, og_type="website", og_image=None, og_size=(2400, 1260)):
     canonical = f"{site['base_url']}/{path}"
+    og_image = og_image or f"{site['base_url']}/assets/og.png"
     return f"""<!doctype html>
 <html lang="en" class="no-js">
 <head>
@@ -127,11 +129,11 @@ def page(site, *, title, description, path, root, body, year, og_type="website")
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
-<meta property="og:image" content="{esc(site['base_url'])}/assets/og.png">
-<meta property="og:image:width" content="2400">
-<meta property="og:image:height" content="1260">
+<meta property="og:image" content="{esc(og_image)}">
+<meta property="og:image:width" content="{og_size[0]}">
+<meta property="og:image:height" content="{og_size[1]}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{esc(site['base_url'])}/assets/og.png">
+<meta name="twitter:image" content="{esc(og_image)}">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
 <link rel="alternate" type="application/rss+xml" title="{esc(site['title'])}" href="{root}feed.xml">
@@ -172,7 +174,10 @@ def load_posts(site):
         for line in m.group(1).splitlines():
             if ":" in line:
                 k, v = line.split(":", 1)
-                meta[k.strip()] = v.strip()
+                v = v.strip()
+                if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                    v = v[1:-1]
+                meta[k.strip()] = v
         for k in ("title", "date"):
             if not meta.get(k):
                 raise SystemExit(f"{f.name}: missing {k}")
@@ -196,9 +201,24 @@ def md_inline(t):
 
 
 def markdown(src):
-    """Just enough Markdown for blog posts: paragraphs, ## headings, > quotes, - lists, inline marks."""
+    """Just enough Markdown for blog posts: paragraphs, ## headings, > quotes, - lists, ``` code fences, ![images](src) on their own line, inline marks."""
     out = []
+    fences = []
+
+    def stash(m):
+        fences.append(m.group(1))
+        return f"\n\n\x00FENCE{len(fences) - 1}\x00\n\n"
+
+    src = re.sub(r"^```[^\n]*\n(.*?)\n```[ \t]*$", stash, src, flags=re.S | re.M)
     for block in re.split(r"\n\s*\n", src.strip()):
+        fm = re.fullmatch(r"\x00FENCE(\d+)\x00", block.strip())
+        if fm:
+            out.append(f"<pre><code>{esc(fences[int(fm.group(1))])}</code></pre>")
+            continue
+        im = re.fullmatch(r"!\[([^\]]*)\]\(([^)\s]+)\)", block.strip())
+        if im:
+            out.append(f'<figure><img src="{esc(im.group(2))}" alt="{esc(im.group(1))}" loading="lazy"></figure>')
+            continue
         lines = block.strip().splitlines()
         first = lines[0]
         if first.startswith("#"):
@@ -260,7 +280,9 @@ def build_post(site, p, newer, older, year):
 {comments_section(site)}
 {nav}"""
     return page(site, title=f"{p['title']} | {site['title']}", description=p.get("summary") or p["title"],
-                path=f"blog/{p['slug']}/", root=root, body=body, year=year, og_type="article")
+                path=f"blog/{p['slug']}/", root=root, body=body, year=year, og_type="article",
+                og_image=f"{site['base_url']}{p['image']}" if p.get("image") else None,
+                og_size=tuple(int(n) for n in p.get("image_size", "2400x1260").split("x")))
 
 
 def build_home(site, published, upcoming, year, posts=()):
@@ -447,7 +469,15 @@ def main():
     shutil.copytree(ROOT / "assets", DIST / "assets")
     year = today.year
 
-    posts = sorted((p for p in load_posts(site) if p["_date"] <= today), key=lambda p: p["_date"], reverse=True)
+    all_posts = {p["slug"]: p for p in load_posts(site)}
+    for g in items:
+        if g.get("post"):
+            p = all_posts.get(g["post"])
+            if not p:
+                raise SystemExit(f"{g['id']}: post '{g['post']}' does not exist")
+            if p["_date"] > g["_date"]:
+                raise SystemExit(f"{g['id']}: links to post '{g['post']}' dated {p['date']}, after the gotcha ({g['date']})")
+    posts = sorted((p for p in all_posts.values() if p["_date"] <= today), key=lambda p: p["_date"], reverse=True)
     write(DIST / "index.html", build_home(site, published, upcoming, year, posts))
     write(DIST / "blog" / "index.html", build_blog_index(site, posts, year))
     for i, p in enumerate(posts):
