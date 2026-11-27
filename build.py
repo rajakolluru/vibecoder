@@ -113,7 +113,31 @@ def card(g, site, root, *, size="small", heading="h2", link=True):
 </article>"""
 
 
-def page(site, *, title, description, path, root, body, year, og_type="website", og_image=None, og_size=(2400, 1260)):
+def jsonld_tag(data):
+    """Structured data for search engines; '<' is escaped so the JSON can't close the script tag."""
+    if not data:
+        return ""
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
+
+
+def post_jsonld(site, p, url, image):
+    about = site.get("about_me", {})
+    author = {"@type": "Person", "name": site["author"],
+              "sameAs": [l["url"] for l in about.get("links", [])]}
+    data = {"@context": "https://schema.org", "@type": "BlogPosting",
+            "headline": p["title"], "description": p.get("summary") or p["title"],
+            "url": url, "mainEntityOfPage": url,
+            "datePublished": p["date"], "dateModified": p.get("updated") or p["date"],
+            "author": author,
+            "publisher": {"@type": "Organization", "name": site["title"], "url": site["base_url"] + "/"}}
+    if image:
+        data["image"] = image
+    if p.get("keywords"):
+        data["keywords"] = [k.strip() for k in p["keywords"].split(",")]
+    return data
+
+
+def page(site, *, title, description, path, root, body, year, og_type="website", og_image=None, og_size=(2400, 1260), jsonld=None):
     canonical = f"{site['base_url']}/{path}"
     og_image = og_image or f"{site['base_url']}/assets/og.png"
     return f"""<!doctype html>
@@ -136,7 +160,7 @@ def page(site, *, title, description, path, root, body, year, og_type="website",
 <meta name="twitter:image" content="{esc(og_image)}">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<link rel="alternate" type="application/rss+xml" title="{esc(site['title'])}" href="{root}feed.xml">
+{jsonld_tag(jsonld)}<link rel="alternate" type="application/rss+xml" title="{esc(site['title'])}" href="{root}feed.xml">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +306,8 @@ def build_post(site, p, newer, older, year):
     return page(site, title=f"{p['title']} | {site['title']}", description=p.get("summary") or p["title"],
                 path=f"blog/{p['slug']}/", root=root, body=body, year=year, og_type="article",
                 og_image=f"{site['base_url']}{p['image']}" if p.get("image") else None,
-                og_size=tuple(int(n) for n in p.get("image_size", "2400x1260").split("x")))
+                og_size=tuple(int(n) for n in p.get("image_size", "2400x1260").split("x")),
+                jsonld=post_jsonld(site, p, url, f"{site['base_url']}{p['image']}" if p.get("image") else None))
 
 
 def build_home(site, published, upcoming, year, posts=()):
@@ -491,10 +516,15 @@ def main():
     write(DIST / "feed.xml", build_feed(site, published, tz, posts))
     write(DIST / "404.html", build_404(site, year))
 
-    urls = [f"{site['base_url']}/", f"{site['base_url']}/blog/"] + [f"{site['base_url']}/blog/{p['slug']}/" for p in posts] \
-        + [f"{site['base_url']}/g/{g['id']}/" for g in published]
+    def changed(p):
+        return p.get("updated") or p["date"]
+    newest = max([g["date"] for g in published] + [changed(p) for p in posts])
+    newest_post = max((changed(p) for p in posts), default=newest)
+    urls = [(f"{site['base_url']}/", newest), (f"{site['base_url']}/blog/", newest_post)] \
+        + [(f"{site['base_url']}/blog/{p['slug']}/", changed(p)) for p in posts] \
+        + [(f"{site['base_url']}/g/{g['id']}/", g["date"]) for g in published]
     write(DIST / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+          + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n")
     write(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {site['base_url']}/sitemap.xml\n")
     if site.get("cname"):
         write(DIST / "CNAME", site["cname"] + "\n")

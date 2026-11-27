@@ -1,10 +1,12 @@
 ---
-title: "4 Chunks vs. 1 Million Tokens: Why Unguided AI Loves Abstractions Humans Can't Read"
+title: "Context Debt: Why Unguided AI Writes Abstractions Humans Can't Read"
 slug: four-chunks-vs-a-million-tokens
 date: 2026-11-20
 image: /assets/posts/chenile-complexity.jpg
 image_size: 1376x722
-summary: An LLM pays nothing to write eleven layers of indirection. You pay every time you read them. Why unguided AI over-abstracts, and a starter rulebook to stop it.
+summary: Context debt is the widening gap between the code in your repo and what your engineers understand. Why unguided AI piles up abstractions, and a starter rulebook to stop it.
+updated: 2026-11-27
+keywords: context debt, AI-generated code, abstraction, cognitive load, vibe coding, Chenile
 ---
 
 ![A tangle of glowing, nested cubes labeled "Unguided AI: 1,000,000 tokens" on the left; four clean, separate blocks labeled "Human-first: 4 chunks" on the right, divided by a Chenile Architecture panel.](/assets/posts/chenile-complexity.jpg)
@@ -18,6 +20,8 @@ You do.
 I've been writing software since 1991, through client-server, J2EE, SOA, cloud and now AI. In thirty-five years I have never seen a productivity multiplier like today's AI coding tools. Features that used to take a sprint now take an afternoon.
 
 But over the past few months I've watched a quiet, expensive problem creep into AI-assisted codebases: **the code works, the tests pass, and two weeks later nobody wants to touch it.**
+
+I call this **context debt**: the widening gap between the code in our repositories and what our engineers actually understand. It comes down to four chunks versus a million tokens.
 
 The problem isn't bad syntax. It's a mismatch between what abstraction costs a machine and what it costs a human.
 
@@ -39,7 +43,7 @@ GitClear's *Maintainability Gap* report (June 2026) analyzed 623 million code ch
 
 Reading is getting harder too. A new study, aptly titled *Feeling Easier, Working Harder*, measured real-time cognitive load while developers worked through Java code with and without AI help. With AI, objective workload went up **11.2%**, yet participants didn't perceive any extra effort. It was a small study of twenty students, so treat it as a signal rather than a verdict. But it's a signal every code reviewer will recognize.
 
-AI hasn't removed engineering effort. It has moved it from *writing* code to *deciphering* it. I call this **context debt**: the widening gap between the code in our repositories and what our engineers actually understand.
+AI hasn't removed engineering effort. It has moved it from *writing* code to *deciphering* it. That is context debt: it compounds like technical debt, but it lives in people's heads rather than in the code.
 
 ## Why classic advice backfires
 
