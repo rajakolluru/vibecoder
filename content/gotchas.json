@@ -219,53 +219,53 @@
     "gotcha": "Agents multiply output, not shared understanding. Give every agent and every session the same conventions file and glossary, and keep one human in charge of the system's conceptual integrity."
   },
   {
-    "id": "the-ai-suggested-it",
-    "date": "2026-12-16",
-    "audience": "programmers",
-    "line": "your answer to \"why is it built this way?\" in code review is \"that's what the AI suggested.\"",
-    "gotcha": "\"The AI suggested it\" is not a design rationale. If you merged it, you own it: explain every decision in your own words, or don't ship it."
-  },
-  {
     "id": "flaky-test-sleep",
-    "date": "2026-12-18",
+    "date": "2026-12-16",
     "audience": "programmers",
     "line": "you asked the AI to fix a flaky test, and it added a retry loop, a five-second sleep and a comment that says \"stabilized\".",
     "gotcha": "A flaky test is usually a real race condition trying to get your attention. Ask for the root cause, and treat a sleep or a retry as a symptom, not a fix."
   },
   {
     "id": "nothing-here-yet",
-    "date": "2026-12-21",
+    "date": "2026-12-18",
     "audience": "designers",
     "line": "every empty state in your app says \"Nothing here yet! ✨\" and not one of them tells the user what to do next.",
     "gotcha": "Empty, error and loading states are where users get stuck, and AI fills them with filler. Design each one around the user's next action."
   },
   {
     "id": "use-responsibly-slide",
-    "date": "2026-12-23",
+    "date": "2026-12-21",
     "audience": "leaders",
     "line": "your company's entire AI policy is one slide that says \"use responsibly.\"",
     "gotcha": "Teams need rules they can act on: which data can go into which tools, who reviews generated code, and what gets logged. Write them down before an incident writes them for you."
   },
   {
     "id": "utc-everywhere",
-    "date": "2026-12-28",
+    "date": "2026-12-23",
     "audience": "programmers",
     "line": "the AI's date logic passed every test because your laptop, your CI server and the AI all quietly assume UTC.",
     "gotcha": "Generated time-zone code is tested against the same assumptions it was written with. Run your date tests in at least one zone far from UTC, and around a daylight-saving change."
   },
   {
     "id": "make-it-pop",
-    "date": "2026-12-30",
+    "date": "2026-12-28",
     "audience": "designers",
     "line": "you told the AI to \"make it pop\" and it added a drop shadow to everything, including the other drop shadows.",
     "gotcha": "Vague feedback gets executed literally. Name the actual problem, such as weak hierarchy, low contrast or no clear focal point, and you'll get a real fix."
   },
   {
     "id": "whiteboard-binary-tree",
-    "date": "2027-01-04",
+    "date": "2026-12-30",
     "audience": "leaders",
     "line": "your interviews still ask candidates to invert a binary tree on a whiteboard, and nobody on your team has written one by hand all year.",
     "gotcha": "The job has shifted toward reading, reviewing and judging generated code. Interview for those skills: hand candidates an AI-written pull request and ask what's wrong with it."
+  },
+  {
+    "id": "the-ai-suggested-it",
+    "date": "2027-01-04",
+    "audience": "programmers",
+    "line": "your answer to \"why is it built this way?\" in code review is \"that's what the AI suggested.\"",
+    "gotcha": "\"The AI suggested it\" is not a design rationale. If you merged it, you own it: explain every decision in your own words, or don't ship it."
   },
   {
     "id": "adapter-not-migration",
