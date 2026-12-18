@@ -170,7 +170,7 @@ def page(site, *, title, description, path, root, body, year, og_type="website",
 <body>
 <header class="masthead"><div class="wrap">
   <a class="brand" href="{root}"><span class="brand-mark">if</span><span>{esc(site['title'])}</span></a>
-  <nav><a href="{root}#archive">Archive</a><a href="{root}blog/">Blog</a><a href="{root}#about">About</a><a href="{root}#me">About me</a><a href="{root}feed.xml">RSS</a></nav>
+  <nav><a href="{root}#archive">Archive</a><a href="{root}blog/">Blog</a><a href="{root}newsletter/">Newsletter</a><a href="{root}#about">About</a><a href="{root}#me">About me</a><a href="{root}feed.xml">RSS</a></nav>
 </div></header>
 <main class="wrap">
 {body}
@@ -185,10 +185,10 @@ def page(site, *, title, description, path, root, body, year, og_type="website",
 """
 
 
-def load_posts(site):
-    """Posts are content/posts/*.md with a small front-matter block."""
+def load_posts(site, kind="posts"):
+    """Posts are content/<kind>/*.md with a small front-matter block (kind: posts or newsletter)."""
     posts = []
-    folder = ROOT / "content" / "posts"
+    folder = ROOT / "content" / kind
     for f in sorted(folder.glob("*.md")) if folder.exists() else []:
         text = f.read_text(encoding="utf-8")
         m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -225,7 +225,7 @@ def md_inline(t):
 
 
 def markdown(src):
-    """Just enough Markdown for blog posts: paragraphs, ## headings, > quotes, - lists, ``` code fences, ![images](src) on their own line, inline marks."""
+    """Just enough Markdown for blog posts: paragraphs, ## headings, > quotes, - and 1. lists, ``` code fences, ![images](src) on their own line, inline marks."""
     out = []
     fences = []
 
@@ -253,16 +253,18 @@ def markdown(src):
             out.append(f"<blockquote><p>{md_inline(inner)}</p></blockquote>")
         elif all(re.match(r"[-*] ", l) for l in lines):
             out.append("<ul>" + "".join(f"<li>{md_inline(l[2:])}</li>" for l in lines) + "</ul>")
+        elif all(re.match(r"\d+\. ", l) for l in lines):
+            out.append("<ol>" + "".join(f"<li>{md_inline(l.split('. ', 1)[1])}</li>" for l in lines) + "</ol>")
         else:
             out.append(f"<p>{md_inline(' '.join(l.strip() for l in lines))}</p>")
     return "\n".join(out)
 
 
-def post_teaser(p, root):
+def post_teaser(p, root, section="blog"):
     summary = f'<p class="post-summary">{md_inline(p["summary"])}</p>' if p.get("summary") else ""
     return f"""<article class="post-teaser">
   <time datetime="{p['date']}">{nice_date(p['_date'])}</time>
-  <h3><a href="{root}blog/{p['slug']}/">{esc(p['title'])}</a></h3>
+  <h3><a href="{root}{section}/{p['slug']}/">{esc(p['title'])}</a></h3>
   {summary}
 </article>"""
 
@@ -281,30 +283,59 @@ def build_blog_index(site, posts, year):
                 path="blog/", root=root, body=body, year=year)
 
 
-def build_post(site, p, newer, older, year):
+def newsletter_note(site, p):
+    nl = site.get("newsletter") or {}
+    href = p.get("linkedin") or nl.get("url")
+    if not href:
+        return ""
+    return (f'<aside class="newsletter-note"><p>This issue first appeared in <strong>{esc(nl.get("title", "the newsletter"))}</strong>, '
+            f'my newsletter on LinkedIn. <a href="{esc(href)}" target="_blank" rel="noopener">Read it and join the discussion there</a>, '
+            f'or <a href="{esc(nl.get("url", href))}" target="_blank" rel="noopener">subscribe</a> to get the next one.</p></aside>')
+
+
+def build_newsletter_index(site, issues, year):
+    root = "../"
+    nl = site.get("newsletter") or {}
+    items = "\n".join(post_teaser(p, root, "newsletter") for p in issues) or '<p class="muted">The first issue is on its way.</p>'
+    sub = f'<p class="post-summary">{esc(nl.get("description", ""))} <a href="{esc(nl["url"])}" target="_blank" rel="noopener">Subscribe on LinkedIn &rarr;</a></p>' if nl.get("url") else ""
+    body = f"""<section class="blog-head">
+  <p class="eyebrow">// Past issues, after they go out on LinkedIn</p>
+  <h1>{esc(nl.get("title", "Newsletter"))}</h1>
+  {sub}
+</section>
+<section class="post-list">
+{items}
+</section>"""
+    return page(site, title=f"{nl.get('title', 'Newsletter')} | {site['title']}", description=nl.get("description") or "Newsletter archive",
+                path="newsletter/", root=root, body=body, year=year)
+
+
+def build_post(site, p, newer, older, year, section="blog"):
     root = "../../"
-    url = f"{site['base_url']}/blog/{p['slug']}/"
+    label, all_label = ("Newsletter", "All issues") if section == "newsletter" else ("Blog", "All posts")
+    url = f"{site['base_url']}/{section}/{p['slug']}/"
     u = quote(url, safe="")
     nav = '<nav class="pager">'
-    nav += f'<a href="{root}blog/{older["slug"]}/">&larr; Older</a>' if older else "<span></span>"
-    nav += f'<a href="{root}blog/">All posts</a>'
-    nav += f'<a href="{root}blog/{newer["slug"]}/">Newer &rarr;</a>' if newer else "<span></span>"
+    nav += f'<a href="{root}{section}/{older["slug"]}/">&larr; Older</a>' if older else "<span></span>"
+    nav += f'<a href="{root}{section}/">{all_label}</a>'
+    nav += f'<a href="{root}{section}/{newer["slug"]}/">Newer &rarr;</a>' if newer else "<span></span>"
     nav += "</nav>"
     body = f"""<article class="post">
   <header class="post-header">
-    <p class="eyebrow"><a href="{root}blog/">// Blog</a></p>
+    <p class="eyebrow"><a href="{root}{section}/">// {label}</a></p>
     <h1>{esc(p['title'])}</h1>
     <p class="post-meta">{esc(site['author'])} &middot; <time datetime="{p['date']}">{nice_date(p['_date'])}</time></p>
   </header>
   <div class="post-body">
 {markdown(p['_body'])}
   </div>
+{newsletter_note(site, p) if section == "newsletter" else ""}
   <div class="actions post-actions"><button class="btn copy" type="button" data-url="{esc(url)}">Copy link</button><a class="btn" href="https://www.linkedin.com/sharing/share-offsite/?url={u}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://x.com/intent/post?text={quote(p['title'])}&amp;url={u}" target="_blank" rel="noopener">X</a>{comment_link("#comments") if comments_on(site) else ""}</div>
 </article>
 {comments_section(site)}
 {nav}"""
     return page(site, title=f"{p['title']} | {site['title']}", description=p.get("summary") or p["title"],
-                path=f"blog/{p['slug']}/", root=root, body=body, year=year, og_type="article",
+                path=f"{section}/{p['slug']}/", root=root, body=body, year=year, og_type="article",
                 og_image=f"{site['base_url']}{p['image']}" if p.get("image") else None,
                 og_size=tuple(int(n) for n in p.get("image_size", "2400x1260").split("x")),
                 jsonld=post_jsonld(site, p, url, f"{site['base_url']}{p['image']}" if p.get("image") else None))
@@ -418,8 +449,19 @@ def build_gotcha(site, g, newer, older, year):
     )
 
 
-def build_feed(site, published, tz, posts=()):
+def build_feed(site, published, tz, posts=(), issues=()):
     items = []
+    for p in issues[:20]:
+        url = f"{site['base_url']}/newsletter/{p['slug']}/"
+        when = dt.datetime.combine(p["_date"], dt.time(10, 0), tzinfo=tz)
+        items.append(f"""  <item>
+    <title>{esc(p['title'])}</title>
+    <link>{url}</link>
+    <guid isPermaLink="true">{url}</guid>
+    <pubDate>{format_datetime(when)}</pubDate>
+    <category>Newsletter</category>
+    <description>{esc(p.get('summary') or p['title'])}</description>
+  </item>""")
     for p in posts[:20]:
         url = f"{site['base_url']}/blog/{p['slug']}/"
         when = dt.datetime.combine(p["_date"], dt.time(0, 5), tzinfo=tz)
@@ -509,11 +551,17 @@ def main():
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         write(DIST / "blog" / p["slug"] / "index.html", build_post(site, p, newer, older, year))
+    issues = sorted((p for p in load_posts(site, "newsletter") if p["_date"] <= today), key=lambda p: p["_date"], reverse=True)
+    write(DIST / "newsletter" / "index.html", build_newsletter_index(site, issues, year))
+    for i, p in enumerate(issues):
+        newer = issues[i - 1] if i > 0 else None
+        older = issues[i + 1] if i + 1 < len(issues) else None
+        write(DIST / "newsletter" / p["slug"] / "index.html", build_post(site, p, newer, older, year, "newsletter"))
     for i, g in enumerate(published):
         newer = published[i - 1] if i > 0 else None
         older = published[i + 1] if i + 1 < len(published) else None
         write(DIST / "g" / g["id"] / "index.html", build_gotcha(site, g, newer, older, year))
-    write(DIST / "feed.xml", build_feed(site, published, tz, posts))
+    write(DIST / "feed.xml", build_feed(site, published, tz, posts, issues))
     write(DIST / "404.html", build_404(site, year))
 
     def changed(p):
@@ -522,6 +570,8 @@ def main():
     newest_post = max((changed(p) for p in posts), default=newest)
     urls = [(f"{site['base_url']}/", newest), (f"{site['base_url']}/blog/", newest_post)] \
         + [(f"{site['base_url']}/blog/{p['slug']}/", changed(p)) for p in posts] \
+        + [(f"{site['base_url']}/newsletter/", max((p["date"] for p in issues), default=newest))] \
+        + [(f"{site['base_url']}/newsletter/{p['slug']}/", changed(p)) for p in issues] \
         + [(f"{site['base_url']}/g/{g['id']}/", g["date"]) for g in published]
     write(DIST / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n")
@@ -531,7 +581,7 @@ def main():
 
     if not comments_on(site):
         print("Note: comments are off until comments.repo_id and comments.category_id are set in site.json (see README).")
-    print(f"Built {len(published)} published gotchas and {len(posts)} blog post(s) as of {today}; {len(upcoming)} gotchas queued"
+    print(f"Built {len(published)} published gotchas, {len(posts)} blog post(s) and {len(issues)} newsletter issue(s) as of {today}; {len(upcoming)} gotchas queued"
           + (f", next on {upcoming[0]['date']}." if upcoming else "."))
 
 
