@@ -160,7 +160,7 @@
     "audience": "programmers",
     "line": "your AI turned a 25-line discount rule into a DiscountStrategyFactoryProvider, and you approved it because the tests were green.",
     "gotcha": "An LLM pays nothing to add a layer; every human who reads the code afterward pays for it. Ask for the plain function first, and make the AI justify each new interface, factory or helper before it lands.",
-    "post": "four-chunks-vs-a-million-tokens"
+    "post": "context-debt"
   },
   {
     "id": "clean-and-modern",

@@ -80,7 +80,7 @@ def comment_link(href):
     return f'<a class="btn btn-comment" href="{href}">&#128172; Comment</a>'
 
 
-def comments_section(site):
+def comments_section(site, term=None):
     if not comments_on(site):
         return ""
     c = site["comments"]
@@ -90,7 +90,7 @@ def comments_section(site):
   <script src="https://giscus.app/client.js"
     data-repo="{esc(c['repo'])}" data-repo-id="{esc(c['repo_id'])}"
     data-category="{esc(c['category'])}" data-category-id="{esc(c['category_id'])}"
-    data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0"
+    {f'data-mapping="specific" data-term="{esc(term)}"' if term else 'data-mapping="pathname"'} data-strict="1" data-reactions-enabled="1" data-emit-metadata="0"
     data-input-position="top" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy"
     crossorigin="anonymous" async></script>
 </section>"""
@@ -134,7 +134,21 @@ def post_jsonld(site, p, url, image):
         data["image"] = image
     if p.get("keywords"):
         data["keywords"] = [k.strip() for k in p["keywords"].split(",")]
-    return data
+    faq = post_faq(p["_body"])
+    return [data, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq}] if faq else data
+
+
+def post_faq(body):
+    """Questions are ### headings under '## Frequently asked questions'; each answer is the text up to the next heading."""
+    m = re.search(r"^## Frequently asked questions\n(.*?)(?=^## |\Z)", body, re.S | re.M)
+    if not m:
+        return []
+    faq = []
+    for q, a in re.findall(r"^### (.+?)\n(.*?)(?=^### |\Z)", m.group(1), re.S | re.M):
+        a = re.split(r"\n\s*\n\*", a)[0]
+        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(a.split())).replace("**", "").replace("*", "")
+        faq.append({"@type": "Question", "name": q.strip(), "acceptedAnswer": {"@type": "Answer", "text": text}})
+    return faq
 
 
 def page(site, *, title, description, path, root, body, year, og_type="website", og_image=None, og_size=(2400, 1260), jsonld=None):
@@ -310,6 +324,16 @@ def build_newsletter_index(site, issues, year):
                 path="newsletter/", root=root, body=body, year=year)
 
 
+def redirect_page(url):
+    """GitHub Pages has no server redirects: an old address points browsers and search engines at the new one."""
+    u = esc(url)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title>
+<link rel="canonical" href="{u}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={u}">
+</head><body><p>This post has moved to <a href="{u}">{u}</a>.</p></body></html>
+"""
+
+
 def build_post(site, p, newer, older, year, section="blog"):
     root = "../../"
     label, all_label = ("Newsletter", "All issues") if section == "newsletter" else ("Blog", "All posts")
@@ -332,7 +356,7 @@ def build_post(site, p, newer, older, year, section="blog"):
 {newsletter_note(site, p) if section == "newsletter" else ""}
   <div class="actions post-actions"><button class="btn copy" type="button" data-url="{esc(url)}">Copy link</button><a class="btn" href="https://www.linkedin.com/sharing/share-offsite/?url={u}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://x.com/intent/post?text={quote(p['title'])}&amp;url={u}" target="_blank" rel="noopener">X</a>{comment_link("#comments") if comments_on(site) else ""}</div>
 </article>
-{comments_section(site)}
+{comments_section(site, p.get('comments_term'))}
 {nav}"""
     return page(site, title=f"{p['title']} | {site['title']}", description=p.get("summary") or p["title"],
                 path=f"{section}/{p['slug']}/", root=root, body=body, year=year, og_type="article",
@@ -551,6 +575,8 @@ def main():
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         write(DIST / "blog" / p["slug"] / "index.html", build_post(site, p, newer, older, year))
+        for old in filter(None, (a.strip() for a in p.get("aliases", "").split(","))):
+            write(DIST / "blog" / old / "index.html", redirect_page(f"{site['base_url']}/blog/{p['slug']}/"))
     issues = sorted((p for p in load_posts(site, "newsletter") if p["_date"] <= today), key=lambda p: p["_date"], reverse=True)
     write(DIST / "newsletter" / "index.html", build_newsletter_index(site, issues, year))
     for i, p in enumerate(issues):

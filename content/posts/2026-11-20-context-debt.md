@@ -1,12 +1,14 @@
 ---
 title: "Context Debt: Why Unguided AI Writes Abstractions Humans Can't Read"
-slug: four-chunks-vs-a-million-tokens
+slug: context-debt
+aliases: four-chunks-vs-a-million-tokens
+comments_term: blog/four-chunks-vs-a-million-tokens/
 date: 2026-11-20
 image: /assets/posts/chenile-complexity.jpg
 image_size: 1376x722
-summary: Context debt is the widening gap between the code in your repo and what your engineers understand. Why unguided AI piles up abstractions, and a starter rulebook to stop it.
-updated: 2026-11-27
-keywords: context debt, AI-generated code, abstraction, cognitive load, vibe coding, Chenile
+summary: Context debt is the widening gap between the code in your repo and what your engineers understand. Why AI-generated code piles up abstractions humans cannot read, and a starter rulebook to stop it.
+updated: 2026-12-19
+keywords: context debt, what is context debt, context debt vs technical debt, AI-generated code, abstraction, cognitive load, vibe coding, Chenile
 ---
 
 ![A tangle of glowing, nested cubes labeled "Unguided AI: 1,000,000 tokens" on the left; four clean, separate blocks labeled "Human-first: 4 chunks" on the right, divided by a Chenile Architecture panel.](/assets/posts/chenile-complexity.jpg)
@@ -101,6 +103,26 @@ The teams that win with AI won't be the ones that generate the most lines per af
 That opening line is also this week's gotcha, [strategy-factory-provider](/g/strategy-factory-provider/). Which of these rules would have saved you last sprint? Tell me in the comments.
 
 *Chenile is built and supported by [Ajapro Software](https://ajapros.com/?utm_source=vibecoder&utm_medium=blog&utm_campaign=four-chunks). If your team wants help putting guardrails like these around its AI tooling, we'd love to talk.*
+
+## Frequently asked questions
+
+### What is context debt?
+
+Context debt is the widening gap between the code in a repository and what the engineers who own it actually understand. It builds up when code is produced faster than people can read and absorb it, which is exactly what unguided AI coding tools do.
+
+### How is context debt different from technical debt?
+
+Technical debt lives in the code: shortcuts you know you took and can refactor later. Context debt lives in people's heads: the code may be perfectly clean, but nobody on the team can explain how it fits together. You pay it down by understanding, not by refactoring.
+
+### Why does AI-generated code create context debt?
+
+Writing an extra layer of abstraction costs a model nothing, while reading it costs a human one of roughly four chunks of working memory, every time. Unguided, the model keeps adding interfaces, factories and helpers that nobody asked for, and the team's understanding falls behind.
+
+### How do you reduce context debt?
+
+Constrain the AI to write for human readers: no single-use helpers, no premature interfaces, shallow nesting and at most two hops from entry point to business logic, and make it ask before adding a new layer. The starter rulebook above is a good place to begin.
+
+*I write about this every fortnight in my LinkedIn newsletter, [Context Debt](/newsletter/).*
 
 ## References & further reading
 
