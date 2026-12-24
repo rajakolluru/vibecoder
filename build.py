@@ -312,16 +312,20 @@ def build_newsletter_index(site, issues, year):
     nl = site.get("newsletter") or {}
     items = "\n".join(post_teaser(p, root, "newsletter") for p in issues) or '<p class="muted">The first issue is on its way.</p>'
     sub = f'<p class="post-summary">{esc(nl.get("description", ""))} <a href="{esc(nl["url"])}" target="_blank" rel="noopener">Subscribe on LinkedIn &rarr;</a></p>' if nl.get("url") else ""
+    banner = f'<figure class="newsletter-banner"><img src="{root}{esc(nl["image"].lstrip("/"))}" alt="{esc(nl.get("image_alt", ""))}"></figure>' if nl.get("image") else ""
     body = f"""<section class="blog-head">
   <p class="eyebrow">// Past issues, after they go out on LinkedIn</p>
   <h1>{esc(nl.get("title", "Newsletter"))}</h1>
   {sub}
+  {banner}
 </section>
 <section class="post-list">
 {items}
 </section>"""
     return page(site, title=f"{nl.get('title', 'Newsletter')} | {site['title']}", description=nl.get("description") or "Newsletter archive",
-                path="newsletter/", root=root, body=body, year=year)
+                path="newsletter/", root=root, body=body, year=year,
+                og_image=f"{site['base_url']}{nl['image']}" if nl.get("image") else None,
+                og_size=tuple(nl.get("image_size", (2400, 1260))))
 
 
 def redirect_page(url):

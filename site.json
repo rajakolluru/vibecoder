@@ -56,6 +56,12 @@
   "newsletter": {
     "title": "Context Debt",
     "url": "https://www.linkedin.com/newsletters/7539492074597912576/",
-    "description": "AI writes code faster than we can read it. Notes from 35 years of architecture on keeping software understandable."
+    "description": "AI writes code faster than we can read it. Notes from 35 years of architecture on keeping software understandable.",
+    "image": "/assets/context-debt.jpg",
+    "image_alt": "A tangle of code and wiring resolving into a clean chain of glowing nodes",
+    "image_size": [
+      1344,
+      756
+    ]
   }
 }
